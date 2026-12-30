@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>اختبار KD & DM — بنك الأسئلة</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --ok: #16a34a;
+      --ok-bg: #f0fdf4;
+      --bad: #dc2626;
+      --bad-bg: #fef2f2;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+    }
+    .wrap { max-width: 900px; margin: 0 auto; }
+    h1 { margin: 0 0 8px; font-size: 1.25rem; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    select, button {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .stats {
+      margin-top: 10px;
+      font-size: 0.92rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    main { padding: 18px 16px 60px; }
+    .q-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .q-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .q-text {
+      font-weight: 700;
+      margin-bottom: 10px;
+      direction: ltr;
+      text-align: left;
+    }
+    .opts { display: grid; gap: 8px; }
+    .opt {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      direction: ltr;
+      text-align: left;
+    }
+    .opt.correct { background: var(--ok-bg); border-color: var(--ok); }
+    .opt.wrong { background: var(--bad-bg); border-color: var(--bad); }
+    .result-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .result-box.show { display: block; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>اختبار KD & DM (الأسئلة 1 – 42)</h1>
+      <div class="controls">
+        <select id="sectionFilter">
+          <option value="all">كل الأقسام (1–42)</option>
+          <option value="L1">L1 (1–20)</option>
+          <option value="L2">L2 (21–42)</option>
+        </select>
+        <button class="primary" id="submitBtn">تسليم وتصحيح</button>
+        <button id="showAnswersBtn">إظهار الإجابات</button>
+        <button id="resetBtn">إعادة ضبط</button>
+      </div>
+      <div class="stats">
+        <span id="answeredCount">تمت الإجابة: 0 / 42</span>
+        <span id="scoreText">الدرجة: —</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <div id="resultBox" class="result-box"></div>
+      <div id="quizContainer"></div>
+    </div>
+  </main>
+
+  <script>
+    const QUESTIONS = [
+      { id: 1, sec: "L1", q: "What is data?", opts: { A: "Processed information", B: "Unorganized and unprocessed facts", C: "Organized knowledge", D: "Decision-making ability" }, ans: "B" },
+      { id: 2, sec: "L1", q: "Information is produced by:", opts: { A: "Deleting data", B: "Storing files", C: "Processing data", D: "Ignoring facts" }, ans: "C" },
+      { id: 3, sec: "L1", q: "Which of the following represents the highest level of the DIKW pyramid?", opts: { A: "Data", B: "Information", C: "Knowledge", D: "Wisdom" }, ans: "D" },
+      { id: 4, sec: "L1", q: "Knowledge mainly represents:", opts: { A: "Application of data and information", B: "Collection of raw facts", C: "Storage of documents", D: "Deletion of information" }, ans: "A" },
+      { id: 5, sec: "L1", q: "Which type of knowledge is difficult to explain and formalize?", opts: { A: "Explicit knowledge", B: "Tacit knowledge", C: "General knowledge", D: "Procedural data" }, ans: "B" },
+      { id: 6, sec: "L1", q: "Explicit knowledge can be easily:", opts: { A: "Hidden", B: "Forgotten", C: "Communicated and shared", D: "Ignored" }, ans: "C" },
+      { id: 7, sec: "L1", q: "Deductive reasoning deals with:", opts: { A: "Random guesses", B: "Exact facts and conclusions", C: "Personal opinions", D: "Unknown patterns" }, ans: "B" },
+      { id: 8, sec: "L1", q: "Inductive reasoning moves from:", opts: { A: "General rules to specific facts", B: "Conclusions to questions", C: "Individual facts to a general conclusion", D: "Knowledge to raw data" }, ans: "C" },
+      { id: 9, sec: "L1", q: "What does KDD stand for?", opts: { A: "Knowledge Data Development", B: "Knowledge Discovery in Databases", C: "Key Data Definition", D: "Knowledge Database Design" }, ans: "B" },
+      { id: 10, sec: "L1", q: "Data mining is mainly used to discover:", opts: { A: "Interesting patterns and knowledge", B: "Computer hardware", C: "Operating systems", D: "Programming errors" }, ans: "A" },
+      { id: 11, sec: "L1", q: "Which is the first major activity in the KDD process?", opts: { A: "Pattern evaluation", B: "Data mining", C: "Data integration", D: "Knowledge presentation" }, ans: "C" },
+      { id: 12, sec: "L1", q: "Data cleaning is performed to:", opts: { A: "Increase duplicate records", B: "Remove errors from data", C: "Delete useful information", D: "Create new hardware" }, ans: "B" },
+      { id: 13, sec: "L1", q: "Which process selects relevant data for analysis?", opts: { A: "Data selection", B: "Data presentation", C: "Pattern evaluation", D: "Data visualization" }, ans: "A" },
+      { id: 14, sec: "L1", q: "Classification is an example of:", opts: { A: "Data storage", B: "Data mining functionality", C: "Data collection", D: "Data deletion" }, ans: "B" },
+      { id: 15, sec: "L1", q: "Clustering is a type of:", opts: { A: "Supervised learning", B: "Unsupervised learning", C: "Data entry", D: "Data integration" }, ans: "B" },
+      { id: 16, sec: "L1", q: "Outlier analysis identifies:", opts: { A: "Common data objects", B: "Duplicate records only", C: "Data objects that differ from general behavior", D: "All missing values" }, ans: "C" },
+      { id: 17, sec: "L1", q: "Which technique groups similar data objects together?", opts: { A: "Classification", B: "Clustering", C: "Data cleaning", D: "Normalization" }, ans: "B" },
+      { id: 18, sec: "L1", q: "Which of the following is an application of data mining?", opts: { A: "Fraud detection", B: "Keyboard typing", C: "Screen brightness", D: "File printing" }, ans: "A" },
+      { id: 19, sec: "L1", q: "Which of the following is a common data mining technique?", opts: { A: "Machine learning", B: "Word processing", C: "File formatting", D: "Screen recording" }, ans: "A" },
+      { id: 20, sec: "L1", q: "In medical data mining, which process can be used to group medical data?", opts: { A: "Data printing", B: "File management", C: "Clustering", D: "Data deletion" }, ans: "C" },
+      { id: 21, sec: "L2", q: "A collection of data objects and their attributes is called:", opts: { A: "Data model", B: "Data set", C: "Algorithm", D: "Database query" }, ans: "B" },
+      { id: 22, sec: "L2", q: "An attribute is also known as:", opts: { A: "Record", B: "Instance", C: "Sample", D: "Feature" }, ans: "D" },
+      { id: 23, sec: "L2", q: "Which attribute type has distinctness but not order?", opts: { A: "Nominal", B: "Ordinal", C: "Interval", D: "Ratio" }, ans: "A" },
+      { id: 24, sec: "L2", q: "Which attribute type supports meaningful differences but not meaningful ratios?", opts: { A: "Nominal", B: "Ordinal", C: "Interval", D: "Ratio" }, ans: "C" },
+      { id: 25, sec: "L2", q: "Temperature measured in Kelvin is an example of:", opts: { A: "Nominal attribute", B: "Ratio attribute", C: "Ordinal attribute", D: "Interval attribute" }, ans: "B" },
+      { id: 26, sec: "L2", q: "A discrete attribute has:", opts: { A: "Only real-valued data", B: "No attribute values", C: "A finite or countably infinite set of values", D: "Only continuous values" }, ans: "C" },
+      { id: 27, sec: "L2", q: "Which of the following is a continuous attribute?", opts: { A: "Height", B: "ZIP code", C: "Number of students", D: "ID number" }, ans: "A" },
+      { id: 28, sec: "L2", q: "Which characteristic of data refers to the number of attributes?", opts: { A: "Resolution", B: "Distribution", C: "Size", D: "Dimensionality" }, ans: "D" },
+      { id: 29, sec: "L2", q: "Data consisting of records with a fixed set of attributes is called:", opts: { A: "Graph data", B: "Record data", C: "Spatial data", D: "Sequence data" }, ans: "B" },
+      { id: 30, sec: "L2", q: "In a data matrix, rows generally represent:", opts: { A: "Attributes", B: "Features only", C: "Data objects", D: "Class labels only" }, ans: "C" },
+      { id: 31, sec: "L2", q: "In document data, each document becomes a:", opts: { A: "Term vector", B: "Decision tree", C: "Graph node", D: "Class label" }, ans: "A" },
+      { id: 32, sec: "L2", q: "A grocery shopping trip containing purchased products is an example of:", opts: { A: "Spatial data", B: "Document data", C: "Record data", D: "Transaction data" }, ans: "D" },
+      { id: 33, sec: "L2", q: "Poor data quality can negatively affect:", opts: { A: "Only data storage", B: "Data processing efforts", C: "Only data visualization", D: "Only data collection" }, ans: "B" },
+      { id: 34, sec: "L2", q: "Noise in attributes refers to:", opts: { A: "Removing all records", B: "Creating new features", C: "Modification of original values", D: "Combining data objects" }, ans: "C" },
+      { id: 35, sec: "L2", q: "An outlier is a data object that:", opts: { A: "Has characteristics different from most other objects", B: "Always contains missing values", C: "Is identical to every other object", D: "Cannot be analyzed" }, ans: "A" },
+      { id: 36, sec: "L2", q: "Which is a reason for missing values?", opts: { A: "Data aggregation", B: "Feature creation", C: "Normalization", D: "Information is not collected" }, ans: "D" },
+      { id: 37, sec: "L2", q: "The process of dealing with duplicate data issues is called:", opts: { A: "Sampling", B: "Data cleaning", C: "Classification", D: "Discretization" }, ans: "B" },
+      { id: 38, sec: "L2", q: "A similarity measure becomes higher when two objects are:", opts: { A: "More different", B: "More distant", C: "More alike", D: "Less related" }, ans: "C" },
+      { id: 39, sec: "L2", q: "The minimum dissimilarity value is often:", opts: { A: "0", B: "1", C: "10", D: "100" }, ans: "A" },
+      { id: 40, sec: "L2", q: "Aggregation means:", opts: { A: "Removing all attributes", B: "Dividing data into classes", C: "Converting data into text", D: "Combining two or more attributes or objects" }, ans: "D" },
+      { id: 41, sec: "L2", q: "Sampling is mainly employed for:", opts: { A: "Data encryption", B: "Data reduction", C: "Data duplication", D: "Data labeling" }, ans: "B" },
+      { id: 42, sec: "L2", q: "A sample is representative if it has approximately the same:", opts: { A: "Number of records only", B: "File size", C: "Properties of interest as the original data", D: "Attribute names only" }, ans: "C" }
+    ];
+
+    const STORAGE_KEY = "kd_dm_quiz_answers_v1";
+    let userAnswers = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    let revealMode = false;
+
+    const quizContainer = document.getElementById("quizContainer");
+    const sectionFilter = document.getElementById("sectionFilter");
+    const resultBox = document.getElementById("resultBox");
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(userAnswers));
+      updateStats();
+    }
+
+    function updateStats() {
+      const answered = Object.keys(userAnswers).length;
+      document.getElementById("answeredCount").textContent = `تمت الإجابة: ${answered} / ${QUESTIONS.length}`;
+    }
+
+    function render() {
+      const sec = sectionFilter.value;
+      const list = sec === "all" ? QUESTIONS : QUESTIONS.filter(q => q.sec === sec);
+      quizContainer.innerHTML = "";
+
+      list.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "q-card";
+        const chosen = userAnswers[item.id];
+
+        const optsHtml = Object.entries(item.opts).map(([k, v]) => {
+          let cls = "opt";
+          if (revealMode) {
+            if (k === item.ans) cls += " correct";
+            else if (chosen === k && k !== item.ans) cls += " wrong";
+          }
+          const checked = chosen === k ? "checked" : "";
+          return `
+            <label class="${cls}">
+              <input type="radio" name="q_${item.id}" value="${k}" ${checked} />
+              <span><strong>${k}.</strong> ${v}</span>
+            </label>
+          `;
+        }).join("");
+
+        card.innerHTML = `
+          <div class="q-meta">${item.sec} — سؤال ${item.id}</div>
+          <div class="q-text">${item.id}. ${item.q}</div>
+          <div class="opts">${optsHtml}</div>
+        `;
+
+        card.querySelectorAll(`input[name="q_${item.id}"]`).forEach(input => {
+          input.addEventListener("change", () => {
+            userAnswers[item.id] = input.value;
+            save();
+            if (revealMode) render();
+          });
+        });
+
+        quizContainer.appendChild(card);
+      });
+
+      updateStats();
+    }
+
+    document.getElementById("submitBtn").addEventListener("click", () => {
+      let correct = 0;
+      QUESTIONS.forEach(q => {
+        if (userAnswers[q.id] === q.ans) correct++;
+      });
+      const pct = ((correct / QUESTIONS.length) * 100).toFixed(1);
+      document.getElementById("scoreText").textContent = `الدرجة: ${correct} / ${QUESTIONS.length} (${pct}%)`;
+      resultBox.className = "result-box show";
+      resultBox.innerHTML = `<strong>نتيجتك:</strong> ${correct} من ${QUESTIONS.length} (${pct}%)`;
+      revealMode = true;
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    document.getElementById("showAnswersBtn").addEventListener("click", () => {
+      revealMode = !revealMode;
+      render();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      userAnswers = {};
+      revealMode = false;
+      localStorage.removeItem(STORAGE_KEY);
+      resultBox.className = "result-box";
+      resultBox.innerHTML = "";
+      document.getElementById("scoreText").textContent = "الدرجة: —";
+      render();
+    });
+
+    sectionFilter.addEventListener("change", render);
+    render();
+  </script>
+</body>
+</html>
